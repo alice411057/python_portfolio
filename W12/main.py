@@ -82,9 +82,16 @@ if page == "學習概況":
 elif page == "個別學生查詢":
     st.header("個別學生查詢")
     st.write("選擇學生後，查看個別學習表現。")
+
+    # --- Challenge 2：科目對應字典 ---
+    subject_names = {"國文": "Chinese", "英文": "English", "數學": "Math"}
+
     with st.form("student_search_form"):
         student_name = st.selectbox("請選擇學生", df["name"].tolist())
+        # --- Challenge 2：新增科目選擇下拉選單 ---
+        selected_subject = st.selectbox("請選擇科目", ["國文", "英文", "數學"])
         submitted = st.form_submit_button("查詢學生")
+
     if submitted:
         result = df[df["name"] == student_name]
         if not result.empty:
@@ -97,6 +104,23 @@ elif page == "個別學生查詢":
                 st.metric("班級", student["class_name"])
             with col2:
                 st.metric("三科平均分數", round(average, 1))
+
+            # --- Challenge 1：增加學生學習摘要 ---
+            if average >= 80:
+                st.success("三科平均達 80 分以上")
+            else:
+                st.info("可進一步查看各科成績")
+
+            # --- Challenge 2：顯示所選科目成績與及格判斷 ---
+            st.subheader(f"單科查詢：{selected_subject}")
+            col_name = subject_names[selected_subject]
+            subject_score = student[col_name]
+            st.write(f"**{selected_subject}成績**：{subject_score} 分")
+            if subject_score >= 60:
+                st.success("是否達到 60 分：是（及格）")
+            else:
+                st.warning("是否達到 60 分：否（未滿 60 分）")
+
             score_result = pd.DataFrame(
                 {
                     "科目": ["國文", "英文", "數學"],
